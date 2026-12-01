@@ -78,16 +78,28 @@ final class OrnekVeri {
                     idler[i % idler.length], forum[i][0], forum[i][1], forum.length - i);
         }
 
+        // Örnek galeri fotoğrafları: Wikimedia Commons'tan serbest lisanslı fotoğraflar (lisansın istediği atıf açıklamada).
         String[] fotoBasliklari = {"Mezuniyet Töreni", "Kampüs Gezisi", "Bahar Şenliği"};
+        String[] fotoAciklamalari = {
+                "Kepler havaya! Mezuniyet gününden bir kare.\n"
+                        + "Fotoğraf: Thepresido, \"AUN Students in Graduation Gowns\", CC BY-SA 4.0, Wikimedia Commons",
+                "Derslerin arasında kampüste bir yürüyüş.\n"
+                        + "Fotoğraf: Tokyo538, \"Students walking towards Komaba Campus, University of Tokyo\", CC0, Wikimedia Commons",
+                "Bahar şenliğinde kampüs konseri.\n"
+                        + "Fotoğraf: Kenneth C. Zirkel, \"Brown University Spring Weekend 2007\", CC BY 4.0, Wikimedia Commons"};
         for (int i = 0; i < fotoBasliklari.length; i++) {
             try {
-                byte[] jpg = Resim.jpeg(Resim.ornekManzara(i * 31 + 7, fotoBasliklari[i]), 0.85f);
+                byte[] jpg;
+                try (java.io.InputStream in = OrnekVeri.class.getResourceAsStream("ornek/galeri" + (i + 1) + ".jpg")) {
+                    jpg = in != null ? in.readAllBytes()
+                            : Resim.jpeg(Resim.ornekManzara(i * 31 + 7, fotoBasliklari[i]), 0.85f);
+                }
                 Resim.Islenmis r = Resim.isle(jpg, 1200, 320, false);
                 try (PreparedStatement ps = c.prepareStatement(
                         "INSERT INTO fotograflar (uye_id, baslik, aciklama, veri, kucuk, genislik, yukseklik) VALUES (?,?,?,?,?,?,?) RETURNING id")) {
                     ps.setInt(1, idler[0]);
                     ps.setString(2, fotoBasliklari[i]);
-                    ps.setString(3, "Örnek fotoğraf - kendi fotoğraflarınızı \"Fotoğraf Ekle\" sayfasından yükleyebilirsiniz.");
+                    ps.setString(3, fotoAciklamalari[i]);
                     ps.setBytes(4, r.buyuk());
                     ps.setBytes(5, r.kucuk());
                     ps.setInt(6, r.genislik());
