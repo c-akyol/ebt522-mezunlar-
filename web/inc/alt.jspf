@@ -1,0 +1,14 @@
+</main>
+<footer class="alt">
+    <div class="kapsayici">
+        <p>EBT 522 İleri Web Programlama · Yıl içi proje · JSP + Java + PostgreSQL</p>
+        <p class="saat-notu">
+            Tarih/saatler sunucuda UTC olarak saklanır ve sizin saat diliminize
+            (<strong id="tz-ad"><%= Util.h(tz.getId()) %></strong>) çevrilerek gösterilir.
+            Sunucu saati: <%= java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) %> UTC
+        </p>
+    </div>
+</footer>
+<script src="<%= request.getContextPath() %>/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<%-- Sayfa başlığı ve menü. Kullanan sayfa önce "sayfaBasligi" ve "aktif" değişkenlerini tanımlar. --%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= Util.h(sayfaBasligi) %> | Sınıfımız - Mezunlar Platformu</title>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/stil.css">
+    <link rel="icon" href="<%= request.getContextPath() %>/img/kep.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="ust">
+    <div class="kapsayici ust-ic">
+        <a class="logo" href="<%= request.getContextPath() %>/index.jsp">
+            <img src="<%= request.getContextPath() %>/img/kep.svg" alt="" width="34" height="34">
+            <span>Sınıfımız<small>Mezunlar Platformu</small></span>
+        </a>
+        <div class="oturum">
+            <% if (girisli) { %>
+                Merhaba, <a href="<%= request.getContextPath() %>/kisi.jsp?id=<%= uid %>"><strong><%= Util.h(uAd) %></strong></a>
+                <% if (admin) { %><span class="rozet">Admin</span><% } %>
+                · <a href="<%= request.getContextPath() %>/kayit.jsp?duzenle=1">Profilim</a>
+                · <a href="<%= request.getContextPath() %>/cikis.jsp">Çıkış</a>
+            <% } else { %>
+                <a href="<%= request.getContextPath() %>/giris.jsp">Oturum Aç</a> ·
+                <a class="dugme kucuk" href="<%= request.getContextPath() %>/kayit.jsp">Kayıt Ol</a>
+            <% } %>
+        </div>
+    </div>
+    <nav class="menu">
+        <div class="kapsayici">
+            <%
+                String[][] menu = {
+                        {"index.jsp", "Anasayfa", "anasayfa"},
+                        {"forum.jsp", "Forum", "forum"},
+                        {"kisiler.jsp", "Kişiler", "kisiler"},
+                        {"fotograflar.jsp", "Fotoğraflar", "fotograflar"},
+                        {"videolar.jsp", "Videolar", "videolar"},
+                        {"kim-nerede.jsp", "Kim, Nerede, Ne Yapıyor?", "kimnerede"},
+                        {"harita.jsp", "Harita", "harita"},
+                };
+                for (String[] m : menu) {
+            %><a href="<%= request.getContextPath() %>/<%= m[0] %>"<%= m[2].equals(aktif) ? " class=\"secili\"" : "" %>><%= m[1] %></a><%
+                }
+                if (admin) {
+            %><a href="<%= request.getContextPath() %>/admin.jsp"<%= "admin".equals(aktif) ? " class=\"secili\"" : "" %>>Yönetim</a><%
+                }
+            %>
+        </div>
+    </nav>
+</header>
+<main class="kapsayici">
+<%
+    String bildiri = (String) session.getAttribute("bildiri");
+    if (bildiri != null) {
+        session.removeAttribute("bildiri");
+%>
+    <div class="bildiri"><%= Util.h(bildiri) %></div>
+<% } %>

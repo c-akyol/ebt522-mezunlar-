@@ -1,0 +1,50 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"
+         import="mezun.*, java.sql.*, java.time.ZoneId, java.util.*" %><%
+    /*
+     * Her sayfanın en başında dahil edilir (HTML çıktısı üretmez):
+     *  - oturum açmış kullanıcıyı veritabanından okur (silinmiş/yetkisi değişmiş olabilir)
+     *  - istemcinin saat dilimini "tz" çerezinden belirler
+     */
+    request.setCharacterEncoding("UTF-8");
+
+    String tzCerez = null;
+    if (request.getCookies() != null) {
+        for (Cookie ck : request.getCookies()) {
+            if ("tz".equals(ck.getName())) tzCerez = ck.getValue();
+        }
+    }
+    ZoneId tz = Util.dilim(tzCerez);
+
+    Integer uid = (Integer) session.getAttribute("uid");
+    String uAd = null;
+    boolean admin = false;
+    if (uid != null) {
+        try (Connection oc = Db.baglan();
+             PreparedStatement ops = Db.hazirla(oc, "SELECT ad, soyad, rol FROM uyeler WHERE id = ?", uid);
+             ResultSet ors = ops.executeQuery()) {
+            if (ors.next()) {
+                uAd = ors.getString("ad") + " " + ors.getString("soyad");
+                admin = "admin".equals(ors.getString("rol"));
+            } else {
+                session.invalidate();          // hesap silinmiş
+                session = request.getSession(true);
+                uid = null;
+            }
+        }
+    }
+    boolean girisli = uid != null;
+%><%!
+    /** Bir sonraki sayfada bir kez gösterilecek bilgi mesajı. */
+    static void bildir(HttpSession s, String mesaj) {
+        s.setAttribute("bildiri", mesaj);
+    }
+
+    /** Giriş gerektiren sayfalar: giriş yapılmamışsa giriş sayfasına yönlendirir. */
+    static boolean girisGerekli(boolean girisli, HttpServletRequest req, HttpServletResponse res) throws java.io.IOException {
+        if (girisli) return false;
+        String geri = req.getRequestURI().substring(req.getContextPath().length())
+                + (req.getQueryString() != null ? "?" + req.getQueryString() : "");
+        res.sendRedirect(req.getContextPath() + "/giris.jsp?geri=" + java.net.URLEncoder.encode(geri, "UTF-8"));
+        return true;
+    }
+%>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>EBT 522 Mezunlar Platformu</display-name>
+
+    <!-- Form verileri ve URL parametreleri UTF-8 (Türkçe karakterler) -->
+    <request-character-encoding>UTF-8</request-character-encoding>
+    <response-character-encoding>UTF-8</response-character-encoding>
+
+    <!-- Tüm JSP dosyaları UTF-8 olarak okunur -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <session-config>
+        <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
+
+    <!-- Dosya yüklenen JSP sayfaları: request.getPart() kullanabilmek için multipart ayarı -->
+    <servlet>
+        <servlet-name>kayit</servlet-name>
+        <jsp-file>/kayit.jsp</jsp-file>
+        <multipart-config>
+            <max-file-size>8388608</max-file-size>
+            <max-request-size>9437184</max-request-size>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>kayit</servlet-name>
+        <url-pattern>/kayit.jsp</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>fotoEkle</servlet-name>
+        <jsp-file>/foto-ekle.jsp</jsp-file>
+        <multipart-config>
+            <max-file-size>8388608</max-file-size>
+            <max-request-size>9437184</max-request-size>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>fotoEkle</servlet-name>
+        <url-pattern>/foto-ekle.jsp</url-pattern>
+    </servlet-mapping>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/hata.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/hata.jsp</location>
+    </error-page>
+</web-app>

@@ -1,0 +1,67 @@
+<%--
+    Kişi, fotoğraf ve video sayfalarında ortak kullanılan yorum bölümü.
+    Dahil eden sayfa şu değişkenleri tanımlamalıdır:
+      String yorumTur   -> "kisi" | "foto" | "video"
+      int    yorumHedef -> ilgili kaydın id'si
+      String yorumGeri  -> yorum eklendikten sonra dönülecek adres (ör. "/kisi.jsp?id=3")
+--%>
+<section class="yorumlar">
+    <h2>Yorumlar</h2>
+    <% if (girisli) { %>
+    <form class="kart" method="post" action="yorum-ekle.jsp">
+        <input type="hidden" name="tur" value="<%= yorumTur %>">
+        <input type="hidden" name="hedef" value="<%= yorumHedef %>">
+        <input type="hidden" name="geri" value="<%= Util.h(yorumGeri) %>">
+        <label for="yorum"><strong>Yorumunuz</strong></label>
+        <textarea id="yorum" name="yorum" maxlength="1000" rows="3" required placeholder="Bir şeyler yazın..."></textarea>
+        <p style="margin-bottom:0"><input type="submit" value="Yorum Gönder"></p>
+    </form>
+    <% } else { %>
+    <div class="kart">Yorum yazmak için <a href="giris.jsp?geri=<%= java.net.URLEncoder.encode(yorumGeri, "UTF-8") %>">oturum açın</a>.</div>
+    <% } %>
+
+    <div class="tablo-kutu">
+    <table class="liste">
+        <thead><tr><th>Tarih / Saat</th><th>Yorumcu</th><th>Yorum</th><% if (girisli) { %><th>İşlem</th><% } %></tr></thead>
+        <tbody>
+        <%
+            try (Connection yc = Db.baglan();
+                 PreparedStatement yps = Db.hazirla(yc,
+                         "SELECT y.*, u.ad, u.soyad FROM yorumlar y JOIN uyeler u ON u.id = y.uye_id "
+                                 + "WHERE y.hedef_tur = ? AND y.hedef_id = ? ORDER BY y.tarih DESC, y.id DESC", yorumTur, yorumHedef);
+                 ResultSet yrs = yps.executeQuery()) {
+                boolean yorumVar = false;
+                while (yrs.next()) {
+                    yorumVar = true;
+                    int yid = yrs.getInt("id");
+                    boolean yYetki = admin || (girisli && uid == yrs.getInt("uye_id"));
+        %>
+        <tr>
+            <td class="tarih"><%= Util.zaman(yrs.getTimestamp("tarih"), tz) %></td>
+            <td class="kisi"><a href="kisi.jsp?id=<%= yrs.getInt("uye_id") %>"><%= Util.h(yrs.getString("ad") + " " + yrs.getString("soyad")) %></a></td>
+            <td><%= Util.metin(yrs.getString("yorum")) %>
+                <% if (yrs.getTimestamp("duzenlenme") != null) { %><div class="duzenlendi">(düzenlendi)</div><% } %></td>
+            <% if (girisli) { %>
+            <td class="tarih">
+                <% if (yYetki) { %>
+                <a href="duzenle.jsp?tur=yorum&amp;id=<%= yid %>">Düzenle</a> |
+                <form class="satir-ici" method="post" action="sil.jsp" data-onay="Bu yorum silinsin mi?">
+                    <input type="hidden" name="tur" value="yorum"><input type="hidden" name="id" value="<%= yid %>">
+                    <input type="hidden" name="geri" value="<%= Util.h(yorumGeri) %>">
+                    <button class="link-dugme tehlike">Sil</button>
+                </form>
+                <% } %>
+            </td>
+            <% } %>
+        </tr>
+        <%
+                }
+                if (!yorumVar) {
+        %><tr><td colspan="4">Henüz yorum yapılmamış.</td></tr><%
+                }
+            }
+        %>
+        </tbody>
+    </table>
+    </div>
+</section>

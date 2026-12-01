@@ -1,0 +1,9 @@
+EBT 522 - İleri Web Programlama Yıl İçi Proje Ödevi
+
+Ad Soyad : ............................
+Öğrenci No: ............................
+Anasayfa : https://....................onrender.com/
+
+Deneme hesapları:
+  Admin           : admin@mezunlar.com / admin123
+  Normal kullanıcı: uye@mezunlar.com / uye123
