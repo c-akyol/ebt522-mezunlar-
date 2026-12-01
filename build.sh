@@ -20,6 +20,7 @@ rm -rf build && mkdir -p build/WEB-INF/classes/mezun build/WEB-INF/lib
 cp -R web/. build/
 "$JAVAC" -encoding UTF-8 --release 17 -d build/WEB-INF/classes src/mezun/*.java
 cp src/mezun/schema.sql build/WEB-INF/classes/mezun/
+cp -R src/mezun/ornek build/WEB-INF/classes/mezun/
 cp "$JDBC" build/WEB-INF/lib/
 
 rm -f ROOT.war

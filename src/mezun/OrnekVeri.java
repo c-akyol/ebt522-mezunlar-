@@ -1,5 +1,7 @@
 package mezun;
 
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.sql.*;
 
 /**
@@ -93,10 +95,6 @@ final class OrnekVeri {
                     try (ResultSet rs = ps.executeQuery()) {
                         rs.next();
                         int fotoId = rs.getInt(1);
-                        if (i == 0) { // örnek etiket
-                            Db.calistir(c, "INSERT INTO foto_etiketleri (foto_id, kisi_id, x, y, gen, yuk) VALUES (?,?,?,?,?,?)",
-                                    fotoId, idler[2], 0.72f, 0.58f, 0.22f, 0.3f);
-                        }
                         Db.calistir(c, "INSERT INTO yorumlar (hedef_tur, hedef_id, uye_id, yorum) VALUES ('foto',?,?,?)",
                                 fotoId, idler[3], "Ne güzel günlerdi!");
                     }
@@ -104,6 +102,25 @@ final class OrnekVeri {
             } catch (java.io.IOException e) {
                 throw new SQLException(e);
             }
+        }
+
+        // Örnek kişilerin profil fotoğrafları (yapay zekâ ile üretilmiş, gerçekte var olmayan yüzler:
+        // thispersondoesnotexist.com) ve bu yüzlerden oluşan, herkesin etiketli olduğu bir sınıf kolajı.
+        try {
+            java.util.List<BufferedImage> yuzler = new java.util.ArrayList<>();
+            for (int i = 0; i < idler.length; i++) {
+                byte[] veri;
+                try (java.io.InputStream in = OrnekVeri.class.getResourceAsStream("ornek/kisi" + (i + 1) + ".jpg")) {
+                    if (in == null) continue;
+                    veri = in.readAllBytes();
+                }
+                Resim.Islenmis r = Resim.isle(veri, 800, 240, true);
+                Db.calistir(c, "UPDATE uyeler SET foto=?, foto_kucuk=? WHERE id=?", r.buyuk(), r.kucuk(), idler[i]);
+                yuzler.add(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(veri)));
+            }
+            if (yuzler.size() == idler.length) sinifKolaji(c, idler, yuzler);
+        } catch (java.io.IOException e) {
+            throw new SQLException(e);
         }
 
         String[][] videolar = {
@@ -118,5 +135,53 @@ final class OrnekVeri {
 
         Db.calistir(c, "INSERT INTO yorumlar (hedef_tur, hedef_id, uye_id, yorum) VALUES ('kisi',?,?,?)",
                 idler[2], idler[4], "Ayşe, doktora nasıl gidiyor? Başarılar!");
+    }
+
+    /** Yüzleri 4x2 ızgarada birleştirip "Sınıf Fotoğrafı" olarak ekler ve herkesi kendi yüzünden etiketler. */
+    private static void sinifKolaji(Connection c, int[] idler, java.util.List<BufferedImage> yuzler)
+            throws SQLException, java.io.IOException {
+        final int G = 1200, Y = 760, BOY = 250, SUTUN = 4;
+        final int ARA_X = (G - SUTUN * BOY) / (SUTUN + 1), UST = 110, ARA_Y = 60;
+        BufferedImage img = new BufferedImage(G, Y, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setPaint(new GradientPaint(0, 0, new Color(0x1f4e79), G, Y, new Color(0x2f6ea5)));
+        g.fillRect(0, 0, G, Y);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
+        String baslik = "Sınıfımız - Mezuniyet Panosu";
+        g.drawString(baslik, (G - g.getFontMetrics().stringWidth(baslik)) / 2, 70);
+
+        float[][] kutular = new float[yuzler.size()][];
+        for (int i = 0; i < yuzler.size(); i++) {
+            int x = ARA_X + (i % SUTUN) * (BOY + ARA_X), y = UST + (i / SUTUN) * (BOY + ARA_Y + 20);
+            g.setColor(Color.WHITE);
+            g.fillRect(x - 6, y - 6, BOY + 12, BOY + 12);
+            BufferedImage yz = yuzler.get(i);
+            g.drawImage(yz, x, y, BOY, BOY, null);
+            // Etiket kutusu: yüzün bulunduğu orta bölge
+            kutular[i] = new float[]{(x + BOY * 0.18f) / G, (y + BOY * 0.12f) / Y, BOY * 0.64f / G, BOY * 0.72f / Y};
+        }
+        g.dispose();
+
+        Resim.Islenmis r = Resim.isle(Resim.jpeg(img, 0.9f), 1200, 360, false);
+        int fotoId;
+        try (PreparedStatement ps = Db.hazirla(c,
+                "INSERT INTO fotograflar (uye_id, baslik, aciklama, veri, kucuk, genislik, yukseklik) VALUES (?,?,?,?,?,?,?) RETURNING id",
+                idler[0], "Sınıf Fotoğrafı",
+                "Hepimiz bir arada! Yüzlerin üzerine gelince isimler görünür, tıklayınca kişinin sayfasına gidilir.",
+                r.buyuk(), r.kucuk(), r.genislik(), r.yukseklik());
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            fotoId = rs.getInt(1);
+        }
+        for (int i = 0; i < kutular.length; i++) {
+            Db.calistir(c, "INSERT INTO foto_etiketleri (foto_id, kisi_id, x, y, gen, yuk) VALUES (?,?,?,?,?,?)",
+                    fotoId, idler[i], kutular[i][0], kutular[i][1], kutular[i][2], kutular[i][3]);
+        }
+        Db.calistir(c, "INSERT INTO yorumlar (hedef_tur, hedef_id, uye_id, yorum) VALUES ('foto',?,?,?)",
+                fotoId, idler[6], "En sevdiğim fotoğraf bu oldu :)");
     }
 }
