@@ -2,7 +2,7 @@ EBT 522 - İleri Web Programlama Yıl İçi Proje Ödevi
 
 Ad Soyad : ............................
 Öğrenci No: ............................
-Anasayfa : https://....................onrender.com/
+Anasayfa : https://www.cemilakyol.com/
 
 Deneme hesapları:
   Admin           : admin@mezunlar.com / admin123
