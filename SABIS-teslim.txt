@@ -4,6 +4,6 @@ Ad Soyad  : Cemil Akyol
 Öğrenci No: E265013005
 Anasayfa  : https://www.cemilakyol.com/
 
-Hocaya Not:
+Not:
   Admin           : admin@mezunlar.com / admin123
   Normal kullanıcı: uye@mezunlar.com   / uye123
