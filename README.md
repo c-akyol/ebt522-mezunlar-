@@ -63,5 +63,5 @@ Resimler veritabanında (BYTEA) tutulduğu için sunucu yeniden başlasa da kayb
 
 ## SABİS teslimi
 
-`SABIS-teslim.txt` dosyasına adınızı, soyadınızı ve site adresini yazıp yükleyin.
+`Cemil_Akyol_E265013005.txt` dosyasına adınızı, soyadınızı ve site adresini yazıp yükleyin.
 Hocaya Not kısmına deneme hesaplarını (yukarıdaki admin ve normal kullanıcı) yazın.
