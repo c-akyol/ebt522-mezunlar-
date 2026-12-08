@@ -22,8 +22,6 @@
             zamanlar[i].title = "Yerel saat (" + tz + ")";
         }
     }
-    var tzAd = document.getElementById("tz-ad");
-    if (tzAd) tzAd.textContent = tz;
 
     // 2) Silme gibi geri alınamaz işlemlerden önce onay iste
     document.addEventListener("submit", function (e) {
