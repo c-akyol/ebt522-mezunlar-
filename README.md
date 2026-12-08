@@ -56,6 +56,8 @@ JSP çalıştıran ücretsiz paylaşımlı hosting neredeyse kalmadığı için 
    - *Environment Variables*: `DATABASE_URL` = Neon'dan kopyaladığınız adres
 4. Kurulum bitince Render size `https://<ad>.onrender.com` adresini verir; tablolar ve örnek veriler ilk açılışta oluşur.
 
+**Canlı adres:** https://www.cemilakyol.com/ (Natro alan adı → Cloudflare DNS → Render)
+
 Not: Render'ın ücretsiz servisi 15 dk boş kalınca uyur; ilk açılış ~1 dk sürebilir. Hocaya göndermeden önce siteyi bir kez açın.
 Resimler veritabanında (BYTEA) tutulduğu için sunucu yeniden başlasa da kaybolmaz.
 
