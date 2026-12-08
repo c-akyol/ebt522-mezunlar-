@@ -1,9 +1,31 @@
 EBT 522 - İleri Web Programlama Yıl İçi Proje Ödevi
 
-Ad Soyad : ............................
+Ad Soyad  : Cemil Akyol
 Öğrenci No: ............................
-Anasayfa : https://www.cemilakyol.com/
+Anasayfa  : https://www.cemilakyol.com/
+
+Kullanılan teknolojiler: JSP + Java (Tomcat 10.1) + PostgreSQL
+Destek dilleri: HTML, CSS, JavaScript
+
+---------------------------------------------------------------
+HOCAYA NOT (SABİS'teki "Hocaya Not" alanına da yapıştırılacak)
+---------------------------------------------------------------
+Site adresi: https://www.cemilakyol.com/
 
 Deneme hesapları:
   Admin           : admin@mezunlar.com / admin123
-  Normal kullanıcı: uye@mezunlar.com / uye123
+  Normal kullanıcı: uye@mezunlar.com   / uye123
+(İsterseniz "Kayıt Ol" sayfasından yeni üye de oluşturabilirsiniz.)
+
+Admin yetkileri: tüm forum mesajlarını ve yorumları düzenleme/silme,
+üye silme, üyeyi admin yapma / adminliği alma (menüde "Yönetim").
+
+Ekstra puan maddeleri:
+  - Forum sayfalaması QueryString ile: forum.jsp?sayfa=2
+  - Fotoğraflarda kişi etiketleme: <map>/<area shape="rect" coords="...">
+    ile etiketlenen kişinin sayfasına bölgesel link
+    (örnek: Fotoğraflar > "Sınıf Fotoğrafı")
+  - Harita: KGM turistik haritası, pan/zoom JSP ile (harita.jsp?x=..&y=..&z=..)
+
+Not: Sunucu saatleri veritabanında UTC tutulur, tarayıcının saat dilimine
+çevrilerek gösterilir.
